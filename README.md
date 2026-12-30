@@ -32,6 +32,7 @@ The project uses the Groq API through the OpenAI-compatible Python SDK.
 7. Load previously saved conversation history.
 8. Verify functionality using automated tests.
 9. Implement the bonus `/reset` functionality while preserving the system prompt.
+10. Submit the complete six-turn conversation with token counts.
 
 ## Technologies Used
 
@@ -64,12 +65,26 @@ Conversation Memory/
 │   └── conversation.json
 │
 ├── main.py
+├── CONVERSATION.md
+├── README.md
 ├── requirements.txt
-├── .env
 ├── .env.example
-├── .gitignore
-└── README.md
+└── .gitignore
 ```
+
+### Important Project Files
+
+| File | Description |
+|---|---|
+| `main.py` | Runs statelessness, conversation memory, and reset demonstrations |
+| `conversation.py` | Implements conversation history management |
+| `llm_service.py` | Handles Groq API requests |
+| `token_counter.py` | Estimates conversation token usage |
+| `conversation.json` | Stores the complete six-turn conversation |
+| `CONVERSATION.md` | Human-readable six-turn conversation transcript with token counts |
+| `test_conversation.py` | Contains automated tests |
+| `requirements.txt` | Lists project dependencies |
+| `.env.example` | Provides the environment variable template |
 
 ## Installation and Setup
 
@@ -178,7 +193,7 @@ Messages are stored using three roles:
 - `user` – Stores user messages.
 - `assistant` – Stores assistant responses.
 
-Example message structure:
+**Example message structure**
 
 ```python
 [
@@ -250,7 +265,7 @@ Token counting includes:
 - Message content tokens.
 - Approximate chat-format overhead.
 
-**Actual execution results**
+**Verified execution results**
 
 | Turn | History Token Count |
 |---|---:|
@@ -392,7 +407,31 @@ Remaining conversation turns: 0
 
 The reset functionality was successfully demonstrated during project execution.
 
-Note: The `/reset` command is demonstrated in a separate interactive reset example in `main.py`.
+**Implementation note:** The `/reset` command is demonstrated in a separate interactive reset example in `main.py`. The reusable `Conversation.reset()` method performs the actual history clearing.
+
+## Submission – Six-Turn Conversation Transcript
+
+The complete six-turn conversation is included in two formats:
+
+**1. JSON format**
+
+`data/conversation.json`
+
+Contains the model, timestamp, token estimate, turn count, and complete role-based message history.
+
+**2. Markdown format**
+
+`CONVERSATION.md`
+
+Contains the readable conversation transcript, including:
+
+- System prompt.
+- All six user messages.
+- All six assistant responses.
+- Message count after every turn.
+- Estimated token count after every turn.
+
+[View the six-turn conversation transcript](CONVERSATION.md)
 
 ## Execution Results
 
@@ -567,6 +606,8 @@ Through this project, I learned:
 The Conversation Memory project successfully demonstrates the difference between stateless LLM API requests and stateful application-managed conversations.
 
 The implementation maintains complete conversation history, provides contextual responses across six turns, estimates token usage, saves and reloads conversations using JSON, and supports resetting history while preserving the system prompt.
+
+The project includes both JSON and Markdown versions of the six-turn conversation transcript.
 
 All nine automated tests passed, and the live Groq API demonstration completed successfully.
 
