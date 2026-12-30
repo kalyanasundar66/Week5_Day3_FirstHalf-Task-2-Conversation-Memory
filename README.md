@@ -73,12 +73,11 @@ Conversation Memory/
 
 ### 1. Clone the repository
 
-```bash
-git clone <YOUR_GITHUB_REPOSITORY_URL>
-cd Conversation-Memory
-```
+```powershell
+git clone https://github.com/kalyanasundar66/Week5_Day3_FirstHalf-Task-2-Conversation-Memory.git
 
-Replace the repository URL and directory name with your actual GitHub repository details.
+cd Week5_Day3_FirstHalf-Task-2-Conversation-Memory
+```
 
 ### 2. Create a virtual environment
 
@@ -567,7 +566,7 @@ All nine automated tests passed, and the live Groq API demonstration completed s
 
 GitHub: https://github.com/kalyanasundar66
 
-Project: Conversation Memory
+Project: [Week5_Day3_FirstHalf-Task-2-Conversation-Memory](https://github.com/kalyanasundar66/Week5_Day3_FirstHalf-Task-2-Conversation-Memory)
 
 ---
 
