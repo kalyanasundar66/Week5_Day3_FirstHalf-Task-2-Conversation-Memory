@@ -8,6 +8,7 @@ Demonstrates:
 3. Full history sent with every LLM call.
 4. Token counting after every turn.
 5. JSON conversation persistence.
+6. Bonus /reset functionality.
 """
 
 from conversation_memory.conversation import Conversation
@@ -22,9 +23,9 @@ def demonstrate_statelessness(llm):
     print("=" * 65)
 
     # First independent API call
-    print("\n[API CALL 1]")
     question1 = "My name is Arun."
 
+    print("\n[API CALL 1]")
     response1 = llm.chat([
         {"role": "user", "content": question1}
     ])
@@ -32,11 +33,10 @@ def demonstrate_statelessness(llm):
     print("User:", question1)
     print("Assistant:", response1)
 
-    # Second independent API call.
-    # No previous messages are included.
-    print("\n[API CALL 2 - NO HISTORY]")
+    # Second independent API call without previous history
     question2 = "What is my name?"
 
+    print("\n[API CALL 2 - NO HISTORY]")
     response2 = llm.chat([
         {"role": "user", "content": question2}
     ])
@@ -47,7 +47,8 @@ def demonstrate_statelessness(llm):
     print("\nObservation:")
     print(
         "The second API call received no previous conversation "
-        "history, so the model cannot reliably remember the name."
+        "history. Therefore, the model cannot reliably remember "
+        "the name provided in the first call."
     )
 
 
@@ -64,7 +65,8 @@ def demonstrate_conversation_memory(llm):
             "Remember information shared by the user "
             "throughout this conversation. "
             "Answer questions using the conversation history."
-        )
+        ),
+        model=llm.model,
     )
 
     questions = [
@@ -73,7 +75,7 @@ def demonstrate_conversation_memory(llm):
         "I am a beginner programmer.",
         "What is my name?",
         "What programming language am I learning?",
-        "What is my programming experience level?"
+        "What is my programming experience level?",
     ]
 
     for turn, question in enumerate(questions, start=1):
@@ -82,18 +84,15 @@ def demonstrate_conversation_memory(llm):
         print(f"TURN {turn}")
         print("-" * 65)
 
-        # Add the current user message
+        # Add current user message
         conversation.add_user_message(question)
 
         print("User:", question)
 
-        # Send COMPLETE conversation history to the LLM
+        # Send complete conversation history
         full_history = conversation.get_history()
 
-        print(
-            "Messages sent to LLM:",
-            len(full_history)
-        )
+        print("Messages sent to LLM:", len(full_history))
 
         # Get assistant response
         answer = llm.chat(full_history)
@@ -103,13 +102,13 @@ def demonstrate_conversation_memory(llm):
 
         print("Assistant:", answer)
 
-        # Count tokens after the completed exchange
+        # Count tokens after each completed exchange
         token_count = conversation.get_token_count()
 
         print("Total history messages:", len(conversation.messages))
-        print("History token count:", token_count)
+        print("History token count (estimated):", token_count)
 
-    # Save conversation to JSON
+    # Save conversation
     print("\n" + "=" * 65)
     print("SAVING CONVERSATION")
     print("=" * 65)
@@ -135,19 +134,78 @@ def demonstrate_conversation_memory(llm):
     print("\nLast assistant response:")
     print(loaded_conversation.messages[-1]["content"])
 
+    # Verify persistence
+    if loaded_conversation.messages != conversation.messages:
+        raise RuntimeError(
+            "Conversation save/load verification failed."
+        )
+
     print("\nJSON save/load verification: SUCCESS")
+
+    return loaded_conversation
+
+
+def interactive_reset_demo():
+    """Demonstrate /reset while preserving the system prompt."""
+
+    print("\n" + "=" * 65)
+    print("BONUS: RESET CONVERSATION")
+    print("=" * 65)
+
+    conversation = Conversation(
+        system_message="You are a helpful AI assistant."
+    )
+
+    conversation.add_user_message("My name is Arun.")
+    conversation.add_assistant_message("Hello Arun!")
+
+    print("\nMessages before reset:", len(conversation.messages))
+    print("Conversation turns before reset:", conversation.get_turn_count())
+
+    print("\nCurrent conversation:")
+    for message in conversation.messages:
+        print(f"{message['role']}: {message['content']}")
+
+    command = input(
+        "\nEnter /reset to clear conversation history: "
+    ).strip()
+
+    if command == "/reset":
+
+        conversation.reset()
+
+        print("\nConversation reset successfully.")
+
+    else:
+
+        print("\nReset skipped. Conversation history retained.")
+
+    print("\nMessages after command:", len(conversation.messages))
+    print("Remaining role:", conversation.messages[0]["role"])
+    print("Remaining system prompt:", conversation.messages[0]["content"])
+    print("Remaining conversation turns:", conversation.get_turn_count())
+
+    if command == "/reset":
+        assert len(conversation.messages) == 1
+        assert conversation.messages[0]["role"] == "system"
+        assert conversation.get_turn_count() == 0
 
 
 def main():
     """Run the complete conversation memory demonstration."""
 
     print("=" * 65)
-    print("WEEK 5 - DAY 3 - SECOND HALF - TASK 2")
+    print("WEEK 5 - DAY 3 - FIRST HALF - TASK 2")
     print("CONVERSATION MEMORY")
     print("=" * 65)
 
+    llm = None
+
     try:
+
         llm = LLMService()
+
+        print("\nConfigured Groq model:", llm.model)
 
         # Part 1: Stateless demonstration
         demonstrate_statelessness(llm)
@@ -155,13 +213,22 @@ def main():
         # Part 2: Stateful conversation demonstration
         demonstrate_conversation_memory(llm)
 
+        # Bonus: Reset demonstration
+        interactive_reset_demo()
+
         print("\n" + "=" * 65)
         print("ALL DEMONSTRATIONS COMPLETED SUCCESSFULLY")
         print("=" * 65)
 
     except Exception as error:
+
         print("\nERROR:", error)
         raise
+
+    finally:
+
+        if llm is not None:
+            llm.close()
 
 
 if __name__ == "__main__":
