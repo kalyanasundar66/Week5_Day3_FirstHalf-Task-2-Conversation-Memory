@@ -1,4 +1,3 @@
-
 """
 Task 2: Conversation Memory
 
@@ -64,7 +63,10 @@ def demonstrate_conversation_memory(llm):
             "You are a helpful AI assistant. "
             "Remember information shared by the user "
             "throughout this conversation. "
-            "Answer questions using the conversation history."
+            "Answer questions using the conversation history. "
+            "Keep responses concise, normally within 1-3 sentences. "
+            "Answer only what the user asks. "
+            "Avoid unnecessary explanations and lengthy tutorials."
         ),
         model=llm.model,
     )
