@@ -1,3 +1,5 @@
+
+
 # Week 5 – Day 3 – First Half – Task 2
 # Conversation Memory
 
@@ -252,21 +254,21 @@ Token counting includes:
 
 | Turn | History Token Count |
 |---|---:|
-| 1 | 71 |
-| 2 | 176 |
-| 3 | 2,334 |
-| 4 | 2,352 |
-| 5 | 2,375 |
-| 6 | 2,402 |
+| 1 | 84 |
+| 2 | 112 |
+| 3 | 154 |
+| 4 | 172 |
+| 5 | 192 |
+| 6 | 215 |
 
 **Observations**
 
 - Token counts increase as conversation history grows.
-- Turn 3 generated a particularly long assistant response.
-- Later turns added smaller amounts of additional content.
-- The complete six-turn conversation contained an estimated 2,402 tokens.
+- The assistant responses are concise.
+- Each completed turn adds messages and tokens to the conversation.
+- The complete six-turn conversation contains an estimated 215 tokens.
 
-**Important:** These values are approximate estimates using the `tiktoken` encoding and chat-format overhead. They are not actual token usage reported by the Groq API. The configured Groq model uses `openai/gpt-oss-120b`, and the fallback encoding is not a guarantee of exact model-specific token counts.
+**Important:** These values are approximate estimates using the `tiktoken` encoding and chat-format overhead. They are not actual token usage reported by the Groq API.
 
 ### 5. JSON Conversation Persistence
 
@@ -331,13 +333,13 @@ loaded_conversation = Conversation.load(
 SAVING CONVERSATION
 
 Completed turns: 6
-Final token count: 2402
+Final token count: 215
 
 LOADING SAVED CONVERSATION
 
 Loaded turns: 6
 Loaded messages: 13
-Loaded tokens: 2402
+Loaded tokens: 215
 
 JSON save/load verification: SUCCESS
 ```
@@ -390,6 +392,8 @@ Remaining conversation turns: 0
 
 The reset functionality was successfully demonstrated during project execution.
 
+Note: The `/reset` command is demonstrated in a separate interactive reset example in `main.py`.
+
 ## Execution Results
 
 ### Stateless Demonstration
@@ -399,7 +403,7 @@ Configured Groq model: openai/gpt-oss-120b
 
 [API CALL 1]
 User: My name is Arun.
-Assistant: Nice to meet you, Arun!
+Assistant: Nice to meet you, Arun! How can I assist you today?
 
 [API CALL 2 - NO HISTORY]
 User: What is my name?
@@ -412,32 +416,35 @@ Assistant: I don’t have any information about your name.
 TURN 1
 User: My name is Arun.
 Total history messages: 3
-History token count (estimated): 71
+History token count (estimated): 84
 
 TURN 2
 User: I am learning Python programming.
 Total history messages: 5
-History token count (estimated): 176
+History token count (estimated): 112
 
 TURN 3
 User: I am a beginner programmer.
 Total history messages: 7
-History token count (estimated): 2334
+History token count (estimated): 154
 
 TURN 4
 User: What is my name?
 Assistant: Your name is Arun.
-History token count (estimated): 2352
+Total history messages: 9
+History token count (estimated): 172
 
 TURN 5
 User: What programming language am I learning?
-Assistant: You’re learning Python programming.
-History token count (estimated): 2375
+Assistant: You’re learning Python.
+Total history messages: 11
+History token count (estimated): 192
 
 TURN 6
 User: What is my programming experience level?
-Assistant: You mentioned that you’re a beginner programmer.
-History token count (estimated): 2402
+Assistant: You mentioned you’re a beginner programmer.
+Total history messages: 13
+History token count (estimated): 215
 ```
 
 ### JSON Persistence
@@ -446,11 +453,11 @@ History token count (estimated): 2402
 Conversation saved to: data\conversation.json
 
 Completed turns: 6
-Final token count: 2402
+Final token count: 215
 
 Loaded turns: 6
 Loaded messages: 13
-Loaded tokens: 2402
+Loaded tokens: 215
 
 JSON save/load verification: SUCCESS
 ```
@@ -500,6 +507,8 @@ python -m pytest -v
 **Actual test result**
 
 ```text
+===================================================== test session starts =====================================================
+
 collected 9 items
 
 tests/test_conversation.py::test_conversation_initialization PASSED
@@ -512,7 +521,7 @@ tests/test_conversation.py::test_token_counter_functions PASSED
 tests/test_conversation.py::test_load_missing_file PASSED
 tests/test_conversation.py::test_reset_preserves_system_message PASSED
 
-9 passed
+===================================================== 9 passed in 1.44s =====================================================
 ```
 
 **Testing summary**
@@ -523,6 +532,7 @@ tests/test_conversation.py::test_reset_preserves_system_message PASSED
 | Passed | 9 |
 | Failed | 0 |
 | Success rate | 100% |
+| Execution time | 1.44 seconds |
 
 ## Error Handling and Validation
 
@@ -571,3 +581,4 @@ Project: [Week5_Day3_FirstHalf-Task-2-Conversation-Memory](https://github.com/ka
 ---
 
 **Project Status:** Completed – All 9 automated tests passed.
+
